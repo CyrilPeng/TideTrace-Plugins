@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "id": "demo.byline",
+    "version": "1.0.0",
+    "name": "出处笺",
+    "description": "将标题和原文链接排成一张纯文本摘记。",
+    "author": "TideTrace 示例作者",
+    "license": "MIT",
+    "kind": "share",
+    "sdkVersion": 1,
+    "minHostVersion": "1.0.0",
+    "maxHostVersion": "2.0.0",
+    "platforms": [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "permissions": [
+      "article.title",
+      "article.url"
+    ],
+    "changes": "提供标题与链接双行模板。"
+  },
+  "share": {
+    "template": "《{title}》\n{url}"
+  }
+}

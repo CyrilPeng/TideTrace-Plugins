@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "id": "demo.dune",
+    "version": "1.0.0",
+    "name": "沙丘暮色",
+    "description": "暖杏色纸面与深褐色正文，留出宽松的行距。",
+    "author": "TideTrace 示例作者",
+    "license": "MIT",
+    "kind": "theme",
+    "sdkVersion": 1,
+    "minHostVersion": "1.0.0",
+    "maxHostVersion": "2.0.0",
+    "platforms": [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "permissions": [
+      "theme.apply"
+    ],
+    "changes": "加入暖色纸面、18 号正文与 1.8 倍行距。"
+  },
+  "theme": {
+    "seed": "#885032",
+    "background": "#FFF5E5",
+    "text": "#392B24",
+    "fontSize": 18,
+    "lineHeight": 1.8
+  }
+}

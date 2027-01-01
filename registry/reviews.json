@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "channel": "test",
+  "events": [
+    {
+      "action": "submit",
+      "sha256": "83b20fe476816f411c7b812540192f5752e09d87e87be46c0bad391722cd905f",
+      "actor": "demo-author",
+      "reason": "合成项目，申请本地测试。"
+    },
+    {
+      "action": "return",
+      "sha256": "83b20fe476816f411c7b812540192f5752e09d87e87be46c0bad391722cd905f",
+      "actor": "demo-reviewer",
+      "reason": "按双行说明调整换行，再重新投稿。"
+    },
+    {
+      "action": "submit",
+      "sha256": "57f8ac6b35ac38becc01c95574f1a11b10d938644961d0985464a3eadb9c4e2a",
+      "actor": "demo-author",
+      "reason": "合成项目，申请本地测试。"
+    },
+    {
+      "action": "approve",
+      "sha256": "57f8ac6b35ac38becc01c95574f1a11b10d938644961d0985464a3eadb9c4e2a",
+      "actor": "demo-reviewer",
+      "reason": "已按说明分行，使用标题和原文链接。"
+    },
+    {
+      "action": "submit",
+      "sha256": "5a1be1bf67816526a5f6dae697b2cdec62e35a536a7c3c4f73dcef1332fbf0c7",
+      "actor": "demo-author",
+      "reason": "合成项目，申请本地测试。"
+    },
+    {
+      "action": "approve",
+      "sha256": "5a1be1bf67816526a5f6dae697b2cdec62e35a536a7c3c4f73dcef1332fbf0c7",
+      "actor": "demo-reviewer",
+      "reason": "本地模拟通过，供授权联调。"
+    },
+    {
+      "action": "submit",
+      "sha256": "0ae056e3013b3f1609136bbbbc53b01be71fa415cb2c9d3696aff3d7c8c43398",
+      "actor": "demo-author",
+      "reason": "合成项目，申请本地测试。"
+    },
+    {
+      "action": "approve",
+      "sha256": "0ae056e3013b3f1609136bbbbc53b01be71fa415cb2c9d3696aff3d7c8c43398",
+      "actor": "demo-reviewer",
+      "reason": "用于离线撤回演练。"
+    },
+    {
+      "action": "withdraw",
+      "sha256": "0ae056e3013b3f1609136bbbbc53b01be71fa415cb2c9d3696aff3d7c8c43398",
+      "actor": "demo-reviewer",
+      "reason": "模拟撤回：署名顺序有误，请回退到较早版本。"
+    },
+    {
+      "action": "submit",
+      "sha256": "634e6e1198eec3811bad33693169a9abe4f17a9c528ccab8283015e9ebd84489",
+      "actor": "demo-author",
+      "reason": "合成项目，申请本地测试。"
+    },
+    {
+      "action": "approve",
+      "sha256": "634e6e1198eec3811bad33693169a9abe4f17a9c528ccab8283015e9ebd84489",
+      "actor": "demo-reviewer",
+      "reason": "色值和版式通过本地阅读样例检查。"
+    },
+    {
+      "action": "submit",
+      "sha256": "e84ca939532cc8d106c7c584db87c9fe0c0d9c371e9b7c2dfd13f127cfc7995d",
+      "actor": "demo-author",
+      "reason": "合成项目，申请本地测试。"
+    },
+    {
+      "action": "approve",
+      "sha256": "e84ca939532cc8d106c7c584db87c9fe0c0d9c371e9b7c2dfd13f127cfc7995d",
+      "actor": "demo-reviewer",
+      "reason": "深色主题仅能修改阅读区样式。"
+    },
+    {
+      "action": "submit",
+      "sha256": "c2cc2ca281f5905ac80f99987092b8df5dd9f8e73abe40eeec99eae4fa6f7ab0",
+      "actor": "demo-author",
+      "reason": "合成项目，申请本地测试。"
+    },
+    {
+      "action": "approve",
+      "sha256": "c2cc2ca281f5905ac80f99987092b8df5dd9f8e73abe40eeec99eae4fa6f7ab0",
+      "actor": "demo-reviewer",
+      "reason": "样例仅生成文本，发送由宿主控制。"
+    }
+  ]
+}

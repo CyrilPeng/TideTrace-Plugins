@@ -1,0 +1,4 @@
+/registry/**/*.json -text
+/site/**/*.json -text
+/schemas/**/*.json -text
+/inbox/*.json -text

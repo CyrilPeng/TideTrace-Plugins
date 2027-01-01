@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "id": "demo.harbor",
+    "version": "1.0.0",
+    "name": "深港夜读",
+    "description": "用深蓝底衬托雾白字，给夜间长文留一束青色微光。",
+    "author": "TideTrace 示例作者",
+    "license": "MIT",
+    "kind": "theme",
+    "sdkVersion": 1,
+    "minHostVersion": "1.0.0",
+    "maxHostVersion": "2.0.0",
+    "platforms": [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "permissions": [
+      "theme.apply"
+    ],
+    "changes": "提供深色阅读配色与紧凑行距。"
+  },
+  "theme": {
+    "seed": "#73D9CB",
+    "background": "#102738",
+    "text": "#E2F0F7",
+    "fontSize": 17,
+    "lineHeight": 1.65
+  }
+}

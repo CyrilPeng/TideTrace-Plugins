@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "id": "demo.brief",
+    "version": "1.0.0",
+    "name": "一行速递",
+    "description": "把标题和原文地址并排放在一行，适合发到聊天窗口。",
+    "author": "TideTrace 示例作者",
+    "license": "MIT",
+    "kind": "share",
+    "sdkVersion": 1,
+    "minHostVersion": "1.0.0",
+    "maxHostVersion": "2.0.0",
+    "platforms": [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "permissions": [
+      "article.title",
+      "article.url"
+    ],
+    "changes": "单行文本分享，不读取作者信息。"
+  },
+  "share": {
+    "template": "推荐阅读｜{title} → {url}"
+  }
+}

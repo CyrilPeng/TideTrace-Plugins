@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "id": "demo.byline",
+    "version": "1.1.0",
+    "name": "出处笺",
+    "description": "将标题、作者与原文链接排成一张纯文本摘记。",
+    "author": "TideTrace 示例作者",
+    "license": "MIT",
+    "kind": "share",
+    "sdkVersion": 1,
+    "minHostVersion": "1.0.0",
+    "maxHostVersion": "2.0.0",
+    "platforms": [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "permissions": [
+      "article.title",
+      "article.author",
+      "article.url"
+    ],
+    "changes": "增加署名行，缺少作者时省略。"
+  },
+  "share": {
+    "template": "《{title}》\n作者：{author}\n{url}"
+  }
+}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; connect-src 'self'">
+  <title>插件市场 · 潮迹 TideTrace</title>
+  <link rel="stylesheet" href="market.css">
+  <script type="module" src="market.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#market">跳至插件列表</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="./"><span class="tide" aria-hidden="true"></span>潮迹 <span>TideTrace</span></a>
+      <nav aria-label="主导航">
+        <a href="./" aria-current="page">插件市场</a>
+        <a href="guide.html">开发与投稿</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="headline">
+      <div>
+        <h1 id="headline">开源插件市场</h1>
+        <p>本地测试频道 · 审核记录为模拟数据，预览只用合成文章。</p>
+      </div>
+      <label class="search">
+        <span class="glass" aria-hidden="true"></span>
+        <span class="assist">搜索插件、作者或 ID</span>
+        <input id="search" type="search" autocomplete="off" placeholder="搜索插件、作者或 ID" maxlength="80">
+      </label>
+    </section>
+    <section id="market" tabindex="-1" aria-labelledby="results-title">
+      <h2 id="results-title" class="assist">插件列表</h2>
+      <div class="filters">
+        <div class="categories" aria-label="插件类型" role="group">
+          <button data-kind="all" aria-pressed="true">全部</button>
+          <button data-kind="theme" aria-pressed="false">阅读主题</button>
+          <button data-kind="share" aria-pressed="false">分享工具</button>
+        </div>
+        <div class="host-controls">
+          <label>平台
+            <select id="platform">
+              <option value="windows">Windows</option>
+              <option value="macos">macOS</option>
+              <option value="linux">Linux</option>
+              <option value="android">Android</option>
+              <option value="ios">iOS</option>
+            </select>
+          </label>
+          <label>宿主
+            <input id="host" type="text" value="1.0.0" autocomplete="off" maxlength="14" spellcheck="false" aria-describedby="host-error">
+          </label>
+        </div>
+      </div>
+      <p id="host-error" class="warning" role="alert" hidden></p>
+      <div class="results-bar">
+        <p id="summary" role="status">正在校验市场索引…</p>
+        <label class="check"><input id="compatible" type="checkbox">仅看兼容插件</label>
+      </div>
+      <noscript>请启用 JavaScript 浏览和校验制品。也可以直接查阅<a href="index.json">测试索引</a>和<a href="guide.html">投稿指南</a>。</noscript>
+      <div id="cards" class="cards"></div>
+      <div id="notice" class="empty" hidden>
+        <p id="notice-text"></p>
+        <button class="secondary" id="reset">清空筛选</button>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer">
+    <div class="index-status">
+      <span id="revision">TideTrace Plugins · SDK 1</span>
+      <button id="refresh" class="quiet">复核索引</button>
+    </div>
+    <nav aria-label="开发资源">
+      <a href="index.json">JSON 索引</a>
+      <a href="license.txt">示例许可</a>
+      <a href="guide.html#feedback">反馈问题</a>
+    </nav>
+  </footer>
+  <p id="refresh-status" class="wrap warning" role="status"></p>
+  <dialog id="detail" aria-labelledby="plugin-name">
+    <div class="dialog-head">
+      <div>
+        <p id="identity" class="eyebrow"></p>
+        <h2 id="plugin-name"></h2>
+      </div>
+      <button id="close" class="close" aria-label="关闭插件详情" autofocus>×</button>
+    </div>
+    <div class="dialog-body">
+      <p id="description"></p>
+      <div class="version-bar">
+        <label>查看版本 <select id="version"></select></label>
+        <button id="copy-link" class="quiet">复制插件链接</button>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <dl id="metadata" class="metadata"></dl>
+      <details id="source">
+        <summary>核对源码与制品摘要</summary>
+        <p id="hash" class="hash"></p>
+        <p id="integrity" role="status"></p>
+        <pre id="code" hidden></pre>
+      </details>
+      <section class="consent" aria-labelledby="consent-heading">
+        <h3 id="consent-heading">测试权限</h3>
+        <div id="permissions"></div>
+        <p id="availability" role="status"></p>
+        <div id="request" hidden>
+          <label class="check agreement"><input id="agreement" type="checkbox">同意在本页测试此版本，仅使用合成数据</label>
+          <div class="actions">
+            <button id="apply" class="primary" disabled>授权并试用</button>
+            <button id="decline" class="quiet">拒绝</button>
+          </div>
+        </div>
+        <p id="decision" role="status"></p>
+      </section>
+      <section id="running" hidden aria-labelledby="running-title">
+        <div class="version-bar">
+          <h3 id="running-title"></h3>
+          <button id="remove" class="quiet">停用并清除授权</button>
+        </div>
+        <label id="author-option" class="check"><input type="checkbox" id="no-author">模拟缺少作者</label>
+        <div id="sample" class="sample" aria-live="polite"></div>
+        <p class="muted">本次试用只在当前页面生效，刷新即清除。</p>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>

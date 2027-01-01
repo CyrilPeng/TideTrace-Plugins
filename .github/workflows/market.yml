@@ -1,0 +1,79 @@
+name: Plugin market checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: plugin-market-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: candidate
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: github.event_name == 'pull_request'
+        with:
+          path: trusted
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Classify data-only submissions
+        id: scope
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_COMMIT: ${{ github.event.pull_request.base.sha }}
+        shell: python3 -I {0}
+        run: |
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          def changed(filters):
+              raw = subprocess.check_output([
+                  'git', '-C', 'candidate', 'diff', '--name-only', '-z', '--no-renames',
+                  '--diff-filter=' + filters, os.environ['BASE_COMMIT'], 'HEAD', '--',
+              ])
+              return {name for name in raw.split(b'\x00') if name}
+
+          modified = changed('ACMTD')
+          submission = any(name.startswith(b'inbox/') for name in modified)
+          if submission:
+              if not Path('trusted/market/__main__.py').is_file():
+                  raise SystemExit('Base revision must contain the offline submission checker')
+              additions = changed('A')
+              for name in modified:
+                  if name == b'CHANGELOG.md':
+                      continue
+                  if name not in additions or not re.fullmatch(rb'inbox/[0-9a-f]{64}\.json', name):
+                      raise SystemExit('Submit only digest-named JSON and the changelog')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              print('submission=' + str(submission).lower(), file=output)
+              print('baseline=' + str(Path('trusted/registry/reviews.json').is_file()).lower(), file=output)
+      - name: Inspect submissions as data using the base revision
+        if: steps.scope.outputs.submission == 'true'
+        working-directory: trusted
+        run: python3 -B -E -s -m market verify --inbox ../candidate/inbox
+      - name: Replay append-only history with the base checker
+        if: steps.scope.outputs.baseline == 'true' && steps.scope.outputs.submission != 'true'
+        working-directory: trusted
+        run: python3 -B -E -s -m market verify --baseline registry --registry ../candidate/registry --site ../candidate/site --inbox ../candidate/inbox
+      - name: Exercise market, static site and offline host
+        if: steps.scope.outputs.submission != 'true'
+        working-directory: candidate
+        run: |
+          python3 -B -m market verify
+          python3 -B -m market fixtures --test-only --out build/host
+          python3 -B -m unittest discover -s tests -v
+          node --check site/market.mjs
+          node --test tests/contract.test.mjs
+          python3 -B -m market build --out build/market
+          python3 -B -m market verify --site build/market

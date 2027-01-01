@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self'">
+  <title>开发与投稿 · 潮迹 TideTrace</title>
+  <link rel="stylesheet" href="market.css">
+</head>
+<body>
+  <a class="skip" href="#guide">跳至指南</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="./"><span class="tide" aria-hidden="true"></span>潮迹 <span>TideTrace</span></a>
+      <nav aria-label="主导航">
+        <a href="./">插件市场</a>
+        <a href="guide.html" aria-current="page">开发与投稿</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap guide" id="guide">
+    <h1>开发与投稿</h1>
+    <p>在 TideTrace-Plugins 仓库根目录使用 Python 3.11 或更新版本。以下步骤仅在本机生成测试文件，选用的作者和许可也仅供演练。</p>
+    <h2>创建分享工具</h2>
+    <p>从标题与原文链接开始。项目目录只有一份可编辑的 <code>plugin.json</code>，声明式源码就是供审核的制品。</p>
+    <pre>python -m market create share build/note --id workshop.note --name 摘记 --author 示例作者 --license MIT
+python -m market check build/note --host 1.0.0 --platform linux
+python -m market preview build/note --test-only --allow article.title --allow article.url</pre>
+    <p>要加入作者，在 <code>share.template</code> 使用单独一行 <code>作者：{author}</code>，在 <code>manifest.permissions</code> 加入 <code>article.author</code>。重新预览时逐项确认新增权限，并核对省略作者后的文本。</p>
+    <h2>尝试阅读主题</h2>
+    <p>把创建命令的类型改成 <code>theme</code>，换一个目录和 ID。使用 <code>#RRGGBB</code> 色值，正文与背景对比度至少 4.5:1。字号可设 12–32，行距可设 1.2–2.4。</p>
+    <pre>python -m market create theme build/ink --id workshop.ink --name 墨色 --author 示例作者 --license MIT
+python -m market preview build/ink --test-only --allow theme.apply</pre>
+    <h2>在本机准备投稿</h2>
+    <p>先确认署名、许可、平台、宿主兼容范围及权限。<code>pack</code> 导出本地自用副本。<code>submit</code> 另行生成按 SHA-256 命名的投稿 JSON，输出权限差异和摘要供复核。两条命令均离线运行。</p>
+    <pre>python -m market pack build/note --out build/note.zip
+python -m market submit build/note --confirm-source --out build/inbox
+python -m market verify --inbox build/inbox</pre>
+    <p>当前只开放本地演练。投稿材料限声明式主题或分享模板。源码、许可凭据、变更记录和测试结论须由审核人逐版核对。退修后用新摘要重审，已通过的版本需要递增版本号才能变更。</p>
+    <h2>核验与撤回</h2>
+    <p>在<a href="./?id=demo.byline">出处笺</a>详情中选择 1.0.0 并授权，再切到 1.1.0 查看新增署名权限。拒绝后仍可试用旧版。1.2.0 已模拟撤回，索引保留原因和摘要。仅可回退至兼容且仍获准的版本。</p>
+    <p>格式、迁移策略和完整命令见仓库内的 <code>docs/format.md</code> 与 <code>docs/development.md</code>。<a href="index.json">查看测试索引</a> · <a href="license.txt">查看示例许可</a></p>
+    <h2 id="feedback">反馈问题</h2>
+    <p>请在项目仓库的问题区说明插件 ID、版本、宿主版本、平台、摘要、复现命令和预期结果。用合成内容复现，去掉个人文章、账户、订阅和凭据。发现风险时先在详情里停用试用版本。</p>
+    <p><a href="https://github.com/CyrilPeng/TideTrace-Plugins/issues" rel="noreferrer">打开 GitHub 问题区 ↗</a></p>
+  </main>
+  <footer class="wrap footer">
+    <span>TideTrace Plugins · SDK 1</span>
+    <a href="./">返回插件市场</a>
+  </footer>
+</body>
+</html>

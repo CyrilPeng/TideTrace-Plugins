@@ -1,6 +1,12 @@
 # 潮迹 · TideTrace Plugins
 
-[潮迹主仓库](https://github.com/CyrilPeng/TideTrace)的功能插件市场注册中心，负责投稿、审核记录与通过审核的版本索引。当前只确认了设计，尚未开放安装和投稿。
+[潮迹主仓库](https://github.com/CyrilPeng/TideTrace)的功能插件市场注册中心，负责投稿、审核记录与通过审核的版本索引。当前提供可运行的测试市场，尚未开放正式投稿或分发。
+
+## 运行测试市场
+
+Python 3.11+ 下在仓库根目录运行 `python -m market verify`，再执行 `python -m market serve --port 8765`，用浏览器打开 `http://127.0.0.1:8765/`。无需登录或联网。页面仅演练安装和权限选择，不会写入本机阅读器。
+
+[本地创作与投稿指南](docs/development.md) · [v1 宿主契约](docs/format.md) · [声明式市场决策](docs/adr/0002-declarative-test-market.md)
 
 ## 市场边界
 
