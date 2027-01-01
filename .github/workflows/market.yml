@@ -71,9 +71,14 @@ jobs:
         working-directory: candidate
         run: |
           python3 -B -m market verify
+          python3 -B -m market production verify
           python3 -B -m market fixtures --test-only --out build/host
           python3 -B -m unittest discover -s tests -v
           node --check site/market.mjs
           node --test tests/contract.test.mjs
           python3 -B -m market build --out build/market
           python3 -B -m market verify --site build/market
+          python3 -B -m market candidate candidates/tidetrace.citation/plugin.json --out build/candidate
+          cmp candidates/tidetrace.citation/plugin.json build/candidate/artifact.json
+          python3 -B -m market production build --out build/production
+          python3 -B -m market production verify --site build/production

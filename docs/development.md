@@ -1,6 +1,6 @@
 # 从本地项目到模拟市场
 
-在 TideTrace-Plugins 根目录用 PowerShell 运行。CLI 只需 Python 3.11+ 标准库，命令 `python -m market --help` 可列出入口。浏览器契约测试另需 Node.js 22+。示例均为合成数据，当前市场只供本地联调。所有写入命令使用新路径，重跑时更换输出名。`build/` 已忽略。
+在 TideTrace-Plugins 根目录用 PowerShell 运行。CLI 只需 Python 3.11+ 标准库，命令 `python -m market --help` 可列出入口。浏览器契约测试另需 Node.js 22+。测试市场示例均为合成数据；生产工具只处理固定候选和真实审核证据，不会因结构预检而自动批准。所有写入命令使用新路径，重跑时更换输出名。`build/` 已忽略。
 
 ## 打开市场
 
@@ -104,3 +104,34 @@ V01 联调时记录所选提交、索引与用例摘要、宿主版本、SDK、�
 ## 故障定位
 
 CLI 成功输出 JSON，失败返回退出码 2 并指出字段。`SHAPE`、`KIND`、`CHOICE` 或 `TEMPLATE` 先删去未知能力并核对占位符。`CONTRAST` 调整正文与背景。`INCOMPATIBLE` 核对平台、SDK 与半开版本区间。`CONSENT` 要求逐项明确同意。`DIGEST`、`SWAP`、`STALE`、`HISTORY` 或 `WITHDRAWN` 须停止替换并复核原始记录。`ARCHIVE` 请从已验证的单一 JSON 重新生成本地副本。
+
+## 生产候选与真实审批
+
+随仓的[原文签](../candidates/tidetrace.citation/README.md)是可供维护者复核的非演示分享工具候选，不是正式插件。下列命令重建字节完全相同的 `artifact.json`、摘要文件和 `pending-review` 报告，不写入生产账本。
+
+```powershell
+python -m market candidate candidates/tidetrace.citation/plugin.json --out build/citation-candidate
+python -m market production verify
+python -m market production build --out build/production-empty
+python -m market production verify --site build/production-empty
+```
+
+[候选构建工作流](../.github/workflows/production-candidate.yml)由维护者手动选择仓库内候选路径并上传待审材料。[手动确认工作流](../.github/workflows/production-approval.yml)还要求 GitHub `production` 环境、完整小写摘要以及精确输入 `APPROVE <sha256>`。它输出 `manual-confirmation-recorded` 意图和实际运行地址，**不会批准插件、修改账本或部署索引**。使用工作流前，仓库维护者应为该环境配置所需复核人；环境未配置时，精确摘要输入仍只是一项操作确认，不代表独立复核。
+
+维护者完成作者身份、许可、源码、功能、最小权限、平台兼容和候选字节复核后，才可使用真实标签与证据显式追加事件。下列占位命令说明接口，不能直接当作审批记录执行：
+
+```powershell
+$evidence = 'https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/<run-id>'
+python -m market production submit candidates/tidetrace.citation/plugin.json --actor candidate-import --reason '导入固定提交的候选，不代表批准。' --evidence $evidence
+python -m market production approve '<sha256>' --actor 'github:<login>' --reason '<实际复核结论>' --evidence $evidence
+python -m market production build --out build/production-approved
+python -m market production verify --site build/production-approved
+```
+
+提交人使用 `candidate-import` 自动化标签，批准人使用实际操作者，二者不可相同。审批证据应能公开核验具体候选、提交和维护者结论。批准后，在独立 PR 中同步 `production/registry/` 与干净的 `production/site/` 生成结果；部署正式 origin 前再验证索引、账本、制品和源码。撤回只能针对匹配的已批准摘要：
+
+```powershell
+python -m market production withdraw '<sha256>' --actor 'github:<login>' --reason '<实际风险与处置>' --evidence $evidence
+```
+
+生产信任根为固定官方 HTTPS origin、维护者审批和公开追加账本。**当前没有签名验证**，SHA-256 不能被描述为制品签名。候选、测试 `demo.*` 和确认意图都不能标为“官方已审核”；当前随仓生产索引为空。

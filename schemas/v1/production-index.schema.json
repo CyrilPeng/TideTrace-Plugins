@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TideTrace · 功能插件生产市场索引 v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "channel": {
+      "const": "production"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "manifest": {
+            "$ref": "manifest.schema.json"
+          },
+          "status": {
+            "enum": [
+              "approved",
+              "withdrawn"
+            ]
+          },
+          "artifact": {
+            "type": "string",
+            "pattern": "^artifacts/[a-z][a-z0-9.-]+/[0-9]+\\.[0-9]+\\.[0-9]+\\.json$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "review": {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "action": {
+                "enum": [
+                  "approved",
+                  "withdrawn"
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "evidence": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://",
+                "maxLength": 500
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "revision",
+              "action",
+              "actor",
+              "evidence",
+              "sha256",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "manifest",
+          "status",
+          "sha256",
+          "size",
+          "reason",
+          "review"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "status": {
+              "const": "approved"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "artifact"
+          ],
+          "properties": {
+            "review": {
+              "properties": {
+                "action": {
+                  "const": "approved"
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "not": {
+            "required": [
+              "artifact"
+            ]
+          },
+          "properties": {
+            "review": {
+              "properties": {
+                "action": {
+                  "const": "withdrawn"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "channel",
+    "revision",
+    "plugins"
+  ],
+  "additionalProperties": false
+}

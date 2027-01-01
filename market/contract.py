@@ -5,6 +5,7 @@ import json
 import math
 import re
 from typing import Any
+from urllib.parse import urlsplit
 
 PLUGIN_LIMIT = 64 * 1024
 INDEX_LIMIT = 4 * 1024 * 1024
@@ -199,18 +200,33 @@ def compatible(manifest: dict, platform: str, host: str, sdk: int) -> bool:
             and version(manifest['minHostVersion']) <= current < version(manifest['maxHostVersion']))
 
 
-def read_index(raw: bytes) -> dict:
+def validate_evidence(value: Any, path: str = 'review.evidence') -> None:
+    label(value, path, 500)
+    require(not re.search(r'[\x00-\x20\\]', value), 'EVIDENCE', path, '审核证据不能包含空白或反斜杠')
+    try:
+        address = urlsplit(value)
+        valid = (address.scheme == 'https' and bool(address.hostname)
+                 and address.username is None and address.password is None
+                 and not address.fragment and not address.query and address.port != 0)
+    except ValueError:
+        valid = False
+    require(bool(valid), 'EVIDENCE', path, '审核证据须为无凭据、查询或片段的 HTTPS 地址')
+
+
+def read_index(raw: bytes, channel: str = 'test') -> dict:
+    require(channel in ('test', 'production'), 'CHANNEL', 'channel', '未知市场频道')
     index = parse(raw, INDEX_LIMIT)
     fields(index, '$', {'schemaVersion', 'channel', 'revision', 'plugins'})
     integer(index['schemaVersion'], 'schemaVersion')
-    require(index['channel'] == 'test', 'CHANNEL', 'channel', '只接受本地模拟测试频道')
+    require(index['channel'] == channel, 'CHANNEL', 'channel', f'只接受 {channel} 频道')
     integer(index['revision'], 'revision', maximum=2**53 - 1)
     require(isinstance(index['plugins'], list), 'SHAPE', 'plugins', '版本列表须为数组')
     entries = set()
     kinds = {}
+    reviews = set()
     for position, entry in enumerate(index['plugins']):
         path = f'plugins[{position}]'
-        fields(entry, path, {'manifest', 'status', 'sha256', 'size', 'reason'}, ('artifact',))
+        fields(entry, path, {'manifest', 'status', 'sha256', 'size', 'reason'}, ('artifact', 'review'))
         manifest = entry['manifest']
         validate_manifest(manifest)
         identifier = manifest['id']
@@ -228,6 +244,19 @@ def read_index(raw: bytes) -> dict:
             require(entry.get('artifact') == artifact_path(manifest), 'PATH', path, '路径与版本不符')
         else:
             require('artifact' not in entry, 'PATH', path, '撤回条目禁止携带制品路径')
+        if channel == 'test':
+            require('review' not in entry, 'REVIEW', path, '测试频道不携带正式审核记录')
+            continue
+        review = entry.get('review')
+        fields(review, path + '.review', {'revision', 'action', 'actor', 'evidence', 'sha256', 'reason'})
+        integer(review['revision'], path + '.review.revision', maximum=index['revision'])
+        require(review['revision'] not in reviews, 'REVIEW', path + '.review.revision', '审核修订不可重复使用')
+        reviews.add(review['revision'])
+        require(review['action'] == entry['status'], 'REVIEW', path + '.review.action', '审核动作与版本状态不符')
+        label(review['actor'], path + '.review.actor', 80)
+        validate_evidence(review['evidence'], path + '.review.evidence')
+        require(review['sha256'] == entry['sha256'] and review['reason'] == entry['reason'],
+                'REVIEW', path + '.review', '审核记录须绑定当前制品摘要与公开原因')
     return index
 
 

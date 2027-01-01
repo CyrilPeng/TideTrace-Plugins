@@ -1,0 +1,73 @@
+name: Confirm production plugin digest
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: 已审阅候选 plugin.json 的仓库内路径
+        required: true
+        type: string
+      sha256:
+        description: 已审阅制品的完整小写 SHA-256
+        required: true
+        type: string
+      confirmation:
+        description: 输入 APPROVE 加一个空格和完整 SHA-256
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  confirm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Rebuild candidate and record exact manual confirmation
+        env:
+          PROJECT: ${{ inputs.project }}
+          EXPECTED_SHA256: ${{ inputs.sha256 }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          python3 -B -E -s -m market candidate "$PROJECT" --out build/candidate
+          python3 -B -E -s - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          report = json.loads(Path('build/candidate/report.json').read_text(encoding='utf-8'))
+          expected = os.environ['EXPECTED_SHA256']
+          if not re.fullmatch(r'[0-9a-f]{64}', expected):
+              raise SystemExit('SHA-256 must be 64 lowercase hexadecimal characters')
+          if report['sha256'] != expected or os.environ['CONFIRMATION'] != 'APPROVE ' + expected:
+              raise SystemExit('Candidate bytes and exact manual confirmation do not match')
+          intent = {
+              'schemaVersion': 1,
+              'channel': 'production',
+              'status': 'manual-confirmation-recorded',
+              'id': report['id'],
+              'version': report['version'],
+              'sha256': expected,
+              'project': os.environ['PROJECT'],
+              'operator': 'github:' + os.environ['GITHUB_ACTOR'],
+              'commit': os.environ['GITHUB_SHA'],
+              'evidence': os.environ['GITHUB_SERVER_URL'] + '/' + os.environ['GITHUB_REPOSITORY']
+                          + '/actions/runs/' + os.environ['GITHUB_RUN_ID'],
+              'boundary': '确认意图不是批准事件；维护者仍须复核并显式追加生产账本。',
+          }
+          Path('build/candidate/approval-intent.json').write_text(
+              json.dumps(intent, ensure_ascii=False, indent=2) + '\n', encoding='utf-8',
+          )
+          PY
+      - name: Upload confirmation without changing production index
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: production-confirmation-${{ github.run_id }}
+          path: build/candidate
+          if-no-files-found: error

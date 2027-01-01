@@ -18,6 +18,7 @@ from .contract import (
     read_index,
     read_plugin,
     require,
+    validate_evidence,
     verify_artifact,
     version,
 )
@@ -27,30 +28,39 @@ from .session import permission_delta
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / 'registry'
 SITE = ROOT / 'site'
+PRODUCTION_REGISTRY = ROOT / 'production' / 'registry'
+PRODUCTION_SITE = ROOT / 'production' / 'site'
 ACTIONS = ('submit', 'return', 'approve', 'withdraw')
 
 
-def log_data(raw: bytes) -> dict:
+def log_data(raw: bytes, channel: str = 'test') -> dict:
+    require(channel in ('test', 'production'), 'CHANNEL', 'channel', '未知市场频道')
     log = parse(raw, INDEX_LIMIT)
     fields(log, 'reviews', {'schemaVersion', 'channel', 'events'})
     integer(log['schemaVersion'], 'schemaVersion')
-    require(log['channel'] == 'test', 'CHANNEL', 'reviews', '审核仅限本地模拟')
+    require(log['channel'] == channel, 'CHANNEL', 'reviews', f'审核账本须属于 {channel} 频道')
     require(isinstance(log['events'], list), 'SHAPE', 'events', '审核记录须为数组')
     return log
 
 
-def validate_event(event: dict) -> None:
-    fields(event, 'event', {'action', 'actor', 'sha256', 'reason'})
+def validate_event(event: dict, channel: str = 'test') -> None:
+    fields(event, 'event', {'action', 'actor', 'sha256', 'reason'}, ('evidence',))
     require(event['action'] in ACTIONS, 'ACTION', 'event.action', '未知审核操作')
     label(event['actor'], 'event.actor', 80)
     label(event['reason'], 'event.reason', 300)
     require(isinstance(event['sha256'], str) and bool(DIGEST.fullmatch(event['sha256'])),
             'DIGEST', 'event.sha256', '需要明确的 SHA-256')
+    if channel == 'production':
+        validate_evidence(event.get('evidence'), 'event.evidence')
+    else:
+        require('evidence' not in event, 'REVIEW', 'event.evidence', '测试账本不携带正式审核证据')
 
 
 class Registry:
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, channel: str = 'test'):
+        require(channel in ('test', 'production'), 'CHANNEL', 'channel', '未知市场频道')
         self.directory = directory
+        self.channel = channel
         self.events: list[dict] = []
         self.entries: dict[tuple[str, str], dict] = {}
         self.pending: dict[tuple[str, str], tuple[str, str]] = {}
@@ -58,9 +68,9 @@ class Registry:
         self.kinds: dict[str, str] = {}
 
     @classmethod
-    def load(cls, directory: Path = REGISTRY) -> Registry:
-        registry = cls(directory)
-        log = log_data(read_file(directory / 'reviews.json', INDEX_LIMIT))
+    def load(cls, directory: Path = REGISTRY, channel: str = 'test') -> Registry:
+        registry = cls(directory, channel)
+        log = log_data(read_file(directory / 'reviews.json', INDEX_LIMIT), channel)
         for event in log['events']:
             registry.apply(event)
         return registry
@@ -74,7 +84,7 @@ class Registry:
         require(key not in self.pending, 'PENDING', 'manifest.version', '先审核当前投稿')
 
     def apply(self, event: dict, submitted: bytes | None = None) -> None:
-        validate_event(event)
+        validate_event(event, self.channel)
         action = event['action']
         sha256 = event['sha256']
         actor = event['actor']
@@ -99,6 +109,10 @@ class Registry:
                     'REVIEW', 'sha256', '只能撤回匹配的已批准版本')
             current.pop('artifact')
             current.update(status='withdrawn', reason=event['reason'])
+            if self.channel == 'production':
+                current['review'] = {
+                    'revision': len(self.events) + 1, **event, 'action': 'withdrawn',
+                }
         else:
             pending = self.pending.get(key)
             require(pending is not None and pending[0] == sha256, 'REVIEW', 'sha256', '缺少匹配的待审制品')
@@ -108,15 +122,23 @@ class Registry:
                     'manifest': manifest, 'status': 'approved', 'artifact': artifact_path(manifest),
                     'sha256': sha256, 'size': len(raw), 'reason': event['reason'],
                 }
+                if self.channel == 'production':
+                    self.entries[key]['review'] = {
+                        'revision': len(self.events) + 1, **event, 'action': 'approved',
+                    }
             del self.pending[key]
         self.events.append(event.copy())
 
     def snapshot(self) -> dict:
         index = {
-            'schemaVersion': 1, 'channel': 'test', 'revision': len(self.events),
+            'schemaVersion': 1, 'channel': self.channel,
+            'revision': len(self.events) + (1 if self.channel == 'production' else 0),
             'plugins': list(self.entries.values()),
         }
-        return read_index(encode(index))
+        return read_index(encode(index), self.channel)
+
+    def log_snapshot(self) -> dict:
+        return {'schemaVersion': 1, 'channel': self.channel, 'events': self.events}
 
     def audit_sources(self) -> None:
         folder = self.directory / 'sources'
@@ -146,7 +168,7 @@ class Registry:
 
     def verify_site(self, site: Path = SITE) -> dict:
         self.audit_sources()
-        index = read_index(read_file(site / 'index.json', INDEX_LIMIT))
+        index = read_index(read_file(site / 'index.json', INDEX_LIMIT), self.channel)
         require(index == self.snapshot(), 'INDEX', 'index.json', '索引与审核记录不一致')
         for entry in index['plugins']:
             if entry['status'] == 'approved':
@@ -162,6 +184,22 @@ class Registry:
                     check_path(child)
                     actual.add(child.relative_to(site).as_posix())
         require(actual == set(self.artifact_files()), 'EXTRA', 'artifacts', '存在未批准或已撤回文件')
+        if self.channel == 'production':
+            require(read_file(site / 'reviews.json', INDEX_LIMIT) == encode(self.log_snapshot()),
+                    'REVIEW', 'reviews.json', '公开审核账本与注册中心不一致')
+            expected_sources = {f'{sha256}.json' for sha256 in self.sources}
+            source_folder = site / 'sources'
+            check_path(source_folder)
+            actual_sources = set()
+            if source_folder.exists():
+                for path in source_folder.iterdir():
+                    check_path(path)
+                    require(path.is_file() and path.name == f'{path.stem}.json' and path.stem in self.sources,
+                            'PATH', 'sources', '公开源码目录结构错误')
+                    require(read_file(path) == self.sources[path.stem],
+                            'DIGEST', 'sources', '公开源码与审核摘要不符')
+                    actual_sources.add(path.name)
+            require(actual_sources == expected_sources, 'SOURCE', 'sources', '公开源码与审核账本不一致')
         return index
 
     def verify_inbox(self, inbox: Path) -> list[dict]:
@@ -189,10 +227,11 @@ class Registry:
         return reports
 
 
-def init_lab(directory: Path) -> None:
+def init_lab(directory: Path, channel: str = 'test') -> None:
+    require(channel in ('test', 'production'), 'CHANNEL', 'channel', '未知市场频道')
     check_path(directory)
     directory.mkdir(parents=True, exist_ok=False)
-    write_new(directory / 'reviews.json', encode({'schemaVersion': 1, 'channel': 'test', 'events': []}))
+    write_new(directory / 'reviews.json', encode({'schemaVersion': 1, 'channel': channel, 'events': []}))
 
 
 @contextmanager
@@ -207,19 +246,21 @@ def exclusive_update(directory: Path):
         lock.unlink()
 
 
-def append_review(directory: Path, event: dict, submitted: bytes | None) -> dict:
+def append_review(directory: Path, event: dict, submitted: bytes | None, channel: str = 'test') -> dict:
+    require(channel in ('test', 'production'), 'CHANNEL', 'channel', '未知市场频道')
     check_path(directory)
-    require(directory.resolve() != REGISTRY.resolve(), 'LAB', 'directory', '模拟审核请使用独立演练目录')
+    require(channel != 'test' or directory.resolve() != REGISTRY.resolve(),
+            'LAB', 'directory', '模拟审核请使用独立演练目录')
     with exclusive_update(directory):
-        registry = Registry.load(directory)
+        registry = Registry.load(directory, channel)
         if registry.events and registry.events[-1] == event:
             if submitted is not None:
                 require(digest(submitted) == event['sha256'], 'DIGEST', 'sha256', '重复投稿内容已改变')
             return registry.snapshot()
         registry.apply(event, submitted)
         index = registry.snapshot()
-        raw = encode({'schemaVersion': 1, 'channel': 'test', 'events': registry.events})
-        log_data(raw)
+        raw = encode(registry.log_snapshot())
+        log_data(raw, channel)
         if submitted is not None:
             path = directory / 'sources' / f"{event['sha256']}.json"
             if path.exists():

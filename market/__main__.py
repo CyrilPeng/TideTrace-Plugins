@@ -18,7 +18,17 @@ from .contract import (
 )
 from .files import pack, project, write_new
 from .fixtures import export_fixtures
-from .registry import REGISTRY, ROOT, SITE, Registry, append_review, init_lab
+from .production import build_production, candidate_package
+from .registry import (
+    PRODUCTION_REGISTRY,
+    PRODUCTION_SITE,
+    REGISTRY,
+    ROOT,
+    SITE,
+    Registry,
+    append_review,
+    init_lab,
+)
 from .session import SAMPLE, Host, permission_delta, preview
 from .site import build, server
 
@@ -30,7 +40,7 @@ def host_args(command: argparse.ArgumentParser) -> None:
 
 
 def parser() -> argparse.ArgumentParser:
-    cli = argparse.ArgumentParser(prog='python -m market', description='潮迹插件市场 · 仅限离线测试')
+    cli = argparse.ArgumentParser(prog='python -m market', description='潮迹插件市场 · 测试与受控生产工具')
     commands = cli.add_subparsers(dest='command', required=True)
     create = commands.add_parser('create', help='在新目录创建本地测试项目')
     create.add_argument('kind', choices=('theme', 'share'))
@@ -60,6 +70,9 @@ def parser() -> argparse.ArgumentParser:
     diff = commands.add_parser('diff', help='对比两个版本的权限和内容差异')
     diff.add_argument('before', type=Path)
     diff.add_argument('after', type=Path)
+    candidate = commands.add_parser('candidate', help='生成可复现的生产候选包，不代表批准')
+    candidate.add_argument('project', type=Path)
+    candidate.add_argument('--out', type=Path, required=True)
     lab = commands.add_parser('init-lab', help='初始化独立模拟审核目录')
     lab.add_argument('directory', type=Path)
     review = commands.add_parser('review', help='追加本地审核事件')
@@ -89,6 +102,24 @@ def parser() -> argparse.ArgumentParser:
     serve = commands.add_parser('serve', help='仅在本机提供静态测试站')
     serve.add_argument('--site', type=Path, default=SITE)
     serve.add_argument('--port', type=int, default=8765)
+    production = commands.add_parser('production', help='需要真实审核证据的生产账本和静态索引工具')
+    production_commands = production.add_subparsers(dest='production_command', required=True)
+    for action in ('submit', 'return', 'approve', 'withdraw'):
+        command = production_commands.add_parser(action, help=f'追加生产 {action} 事件')
+        command.add_argument('target', help='submit 指定候选 JSON，其他操作指定完整摘要')
+        command.add_argument('--actor', required=True, help='真实提交人或发布操作者标签')
+        command.add_argument('--reason', required=True)
+        command.add_argument('--evidence', required=True, help='可公开核验的 HTTPS 审核证据')
+        command.add_argument('--registry', type=Path, default=PRODUCTION_REGISTRY)
+    production_build = production_commands.add_parser('build', help='生成生产索引、公开账本和审计源码')
+    production_build.add_argument('--registry', type=Path, default=PRODUCTION_REGISTRY)
+    production_build.add_argument('--out', type=Path, required=True)
+    production_verify = production_commands.add_parser('verify', help='重放生产账本并核验静态输出')
+    production_verify.add_argument('--registry', type=Path, default=PRODUCTION_REGISTRY)
+    production_verify.add_argument('--site', type=Path, default=PRODUCTION_SITE)
+    production_verify.add_argument('--baseline', type=Path)
+    production_history = production_commands.add_parser('history', help='列出生产审核事件')
+    production_history.add_argument('--registry', type=Path, default=PRODUCTION_REGISTRY)
     return cli
 
 
@@ -185,6 +216,32 @@ def registry_command(args: argparse.Namespace) -> dict:
     return {'channel': 'test', 'plugins': available}
 
 
+def production_command(args: argparse.Namespace) -> dict:
+    registry = Registry.load(args.registry, 'production')
+    command = args.production_command
+    if command == 'build':
+        return build_production(registry, args.out)
+    if command == 'verify':
+        if args.baseline:
+            baseline = Registry.load(args.baseline, 'production')
+            require(registry.events[:len(baseline.events)] == baseline.events,
+                    'HISTORY', 'reviews', '禁止重写生产审核历史')
+        index = registry.verify_site(args.site)
+        return {'channel': 'production', 'revision': index['revision'],
+                'versions': len(index['plugins']), 'pending': len(registry.pending)}
+    if command == 'history':
+        return {'channel': 'production', 'events': [
+            {'revision': number, **event} for number, event in enumerate(registry.events, start=1)
+        ]}
+    raw = project(Path(args.target)) if command == 'submit' else None
+    event = {
+        'action': command, 'sha256': digest(raw) if raw is not None else args.target,
+        'actor': args.actor, 'reason': args.reason, 'evidence': args.evidence,
+    }
+    snapshot = append_review(args.registry, event, raw, channel='production')
+    return {'channel': 'production', 'revision': snapshot['revision'], **event}
+
+
 def execute(args: argparse.Namespace) -> dict:
     if args.command == 'fixtures':
         return export_fixtures(args.out)
@@ -192,6 +249,8 @@ def execute(args: argparse.Namespace) -> dict:
         return create_project(args)
     if args.command == 'diff':
         return diff_projects(args.before, args.after)
+    if args.command == 'candidate':
+        return candidate_package(args.project, args.out)
     if args.command == 'init-lab':
         init_lab(args.directory)
         return {'directory': str(args.directory), 'channel': 'test'}
@@ -209,6 +268,8 @@ def execute(args: argparse.Namespace) -> dict:
             listener.serve_forever()
     if args.command in ('check', 'preview', 'pack', 'unpack', 'submit'):
         return author_command(args)
+    if args.command == 'production':
+        return production_command(args)
     return registry_command(args)
 
 

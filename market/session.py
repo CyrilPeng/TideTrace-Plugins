@@ -77,6 +77,9 @@ def reconcile(previous: dict, current: dict) -> None:
                 'SWAP', 'plugins', '同一版本的清单或制品已改变')
         if entry['status'] == 'withdrawn':
             require(successor == entry, 'WITHDRAWN', 'plugins', '撤回记录不得修改或恢复')
+        if entry['status'] == successor['status']:
+            require(entry.get('review') == successor.get('review') and entry['reason'] == successor['reason'],
+                    'REVIEW', 'plugins', '同状态版本的审核记录与原因不可改写')
 
 
 @dataclass(frozen=True)

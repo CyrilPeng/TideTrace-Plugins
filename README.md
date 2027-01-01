@@ -1,18 +1,22 @@
 # 潮迹 · TideTrace Plugins
 
-[潮迹主仓库](https://github.com/CyrilPeng/TideTrace)的功能插件市场注册中心，负责投稿、审核记录与通过审核的版本索引。当前提供可运行的测试市场，尚未开放正式投稿或分发。
+[潮迹主仓库](https://github.com/CyrilPeng/TideTrace)的功能插件市场注册中心，负责投稿、审核记录与通过审核的版本索引。当前提供可运行的测试市场，以及带独立信任状态的生产协议、候选工具和空正式索引；尚未发生真实生产审批或公开分发。
 
 ## 运行测试市场
 
 Python 3.11+ 下在仓库根目录运行 `python -m market verify`，再执行 `python -m market serve --port 8765`，用浏览器打开 `http://127.0.0.1:8765/`。无需登录或联网。页面仅演练安装和权限选择，不会写入本机阅读器。
 
-[本地创作与投稿指南](docs/development.md) · [v1 宿主契约](docs/format.md) · [声明式市场决策](docs/adr/0002-declarative-test-market.md)
+运行 `python -m market production verify` 可重放生产账本并核对空索引；`python -m market candidate candidates/tidetrace.citation/plugin.json --out build/citation-candidate` 只生成待审候选。[原文签](candidates/tidetrace.citation/README.md)尚未获批，`demo.*` 永远只属于测试频道。
+
+[本地创作、投稿与生产审批指南](docs/development.md) · [v1 宿主契约](docs/format.md) · [生产信任决策](docs/adr/0003-production-trust.md)
 
 ## 市场边界
 
 - 只接受许可清晰、源码可审查的功能插件。主题、阅读辅助和分享工具属于候选类型。
 - 该市场不收录新闻内容源、第三方源仓库或绕过审核的在线安装器。内容源与插件使用独立清单和权限模型。
 - 计划通过 GitHub PR 提交具体版本。核对源码、许可、平台兼容性、权限差异与制品后，客户端才可安装已批准版本。新增权限须由用户确认。
+- 生产入口只接受构建时固定的官方 HTTPS origin，测试频道仍须明确开启。客户端分别保存两频道修订、安装身份和权限，拒绝换包、历史遗漏、修订倒退和撤回复活。
+- 当前采用 HTTPS、制品摘要与公开审核账本，不提供签名验证。手动确认工作流只记录确认意图，不能代替维护者审批。
 - 本地开发和长期自用无需投稿，使用客户端开发者模式。加载本地项目不授予官方审核标识。
 
 ## 14.1 · 完整市场随 v1.0 首发

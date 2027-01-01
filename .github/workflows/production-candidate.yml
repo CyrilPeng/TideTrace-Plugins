@@ -1,0 +1,32 @@
+name: Production plugin candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: 候选 plugin.json 的仓库内路径
+        required: true
+        default: candidates/tidetrace.citation/plugin.json
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build reproducible pending candidate
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: python3 -B -E -s -m market candidate "$PROJECT" --out build/candidate
+      - name: Upload unapproved candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: production-candidate-${{ github.run_id }}
+          path: build/candidate
+          if-no-files-found: error

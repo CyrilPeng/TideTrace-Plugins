@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "id": "tidetrace.citation",
+    "version": "1.0.0",
+    "name": "原文签",
+    "description": "把当前文章的标题、署名和原文链接整理为便于引用的纯文本。",
+    "author": "TideTrace 贡献者",
+    "license": "MIT",
+    "kind": "share",
+    "sdkVersion": 1,
+    "minHostVersion": "1.0.0",
+    "maxHostVersion": "2.0.0",
+    "platforms": [
+      "android",
+      "ios",
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "permissions": [
+      "article.title",
+      "article.author",
+      "article.url"
+    ],
+    "changes": "首个候选版本，等待维护者审核，尚未批准上架。"
+  },
+  "share": {
+    "template": "{title}\n{author}\n{url}"
+  }
+}
