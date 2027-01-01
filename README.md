@@ -41,4 +41,4 @@
 
 主仓库统一维护[插件市场与开发者体验](https://github.com/CyrilPeng/TideTrace/blob/main/docs/07-plugin-ecosystem.md)、[安装与分发契约](https://github.com/CyrilPeng/TideTrace/blob/main/docs/04-protocol.md)和[验收场景](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md)。
 
-[变更记录](CHANGELOG.md)
+[开发进度](docs/PROGRESS.md) · [协作约定](AGENTS.md) · [架构决策](docs/adr/0001-baseline.md) · [变更记录](CHANGELOG.md)
