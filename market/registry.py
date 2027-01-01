@@ -19,6 +19,7 @@ from .contract import (
     read_plugin,
     require,
     validate_evidence,
+    validate_market_id,
     verify_artifact,
     version,
 )
@@ -77,6 +78,7 @@ class Registry:
 
     def check_submission(self, manifest: dict) -> None:
         identifier = manifest['id']
+        validate_market_id(identifier, self.channel)
         key = identifier, manifest['version']
         require(self.kinds.get(identifier, manifest['kind']) == manifest['kind'],
                 'KIND', 'manifest.kind', '同一 ID 不可变更类型')
@@ -150,6 +152,7 @@ class Registry:
     def report(self, raw: bytes) -> dict:
         manifest = read_plugin(raw)['manifest']
         identifier = manifest['id']
+        validate_market_id(identifier, self.channel)
         previous = [entry['manifest'] for entry in self.entries.values()
                     if entry['manifest']['id'] == identifier and entry['status'] == 'approved'
                     and version(entry['manifest']['version']) < version(manifest['version'])]

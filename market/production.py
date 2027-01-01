@@ -14,6 +14,7 @@ def candidate_package(
 ) -> dict:
     raw = project(source)
     current = registry or Registry.load(PRODUCTION_REGISTRY, 'production')
+    require(current.channel == 'production', 'CHANNEL', 'registry', '正式候选须使用生产账本')
     report = {
         **current.report(raw),
         'channel': 'production',

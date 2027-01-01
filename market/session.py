@@ -62,6 +62,7 @@ def preview(raw: bytes, grants: list[str], article: dict) -> dict:
 
 
 def reconcile(previous: dict, current: dict) -> None:
+    require(current['channel'] == previous['channel'], 'CHANNEL', 'channel', '市场频道不匹配')
     require(current['revision'] >= previous['revision'], 'STALE', 'revision', '索引修订倒退')
     same_revision = current['revision'] == previous['revision']
     records = {(entry['manifest']['id'], entry['manifest']['version']): entry for entry in current['plugins']}
@@ -80,6 +81,10 @@ def reconcile(previous: dict, current: dict) -> None:
         if entry['status'] == successor['status']:
             require(entry.get('review') == successor.get('review') and entry['reason'] == successor['reason'],
                     'REVIEW', 'plugins', '同状态版本的审核记录与原因不可改写')
+        elif current['channel'] == 'production':
+            withdrawal = successor['review']['revision']
+            require(withdrawal > entry['review']['revision'] and withdrawal >= previous['revision'],
+                    'REVIEW', 'plugins', '撤回事件须晚于原批准事件和上一索引的全部历史')
 
 
 @dataclass(frozen=True)

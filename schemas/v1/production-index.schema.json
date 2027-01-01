@@ -20,7 +20,14 @@
         "type": "object",
         "properties": {
           "manifest": {
-            "$ref": "manifest.schema.json"
+            "$ref": "manifest.schema.json",
+            "properties": {
+              "id": {
+                "not": {
+                  "pattern": "^demo\\."
+                }
+              }
+            }
           },
           "status": {
             "enum": [

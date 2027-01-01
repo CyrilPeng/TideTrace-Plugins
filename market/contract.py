@@ -112,6 +112,11 @@ def plugin_id(value: str) -> str:
     return value
 
 
+def validate_market_id(identifier: str, channel: str) -> None:
+    require(channel != 'production' or not identifier.startswith('demo.'),
+            'ID', 'manifest.id', 'demo.* 命名空间仅供测试市场使用')
+
+
 def validate_manifest(manifest: dict) -> None:
     fields(manifest, 'manifest', {
         'id', 'version', 'name', 'description', 'author', 'license', 'kind', 'sdkVersion',
@@ -230,6 +235,7 @@ def read_index(raw: bytes, channel: str = 'test') -> dict:
         manifest = entry['manifest']
         validate_manifest(manifest)
         identifier = manifest['id']
+        validate_market_id(identifier, channel)
         key = identifier, manifest['version']
         require(key not in entries, 'DUPLICATE', path, '版本重复')
         entries.add(key)

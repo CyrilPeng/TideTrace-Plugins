@@ -22,6 +22,7 @@ from market.registry import (
 from market.session import reconcile
 
 CANDIDATE = ROOT / 'candidates/tidetrace.citation/plugin.json'
+DEMO = ROOT / 'site/artifacts/demo.brief/1.0.0.json'
 RAW = CANDIDATE.read_bytes()
 SHA256 = digest(RAW)
 EVIDENCE = 'https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/12345'
@@ -98,6 +99,53 @@ class ProductionTests(unittest.TestCase):
         with self.assertRaisesRegex(MarketError, 'SWAP'):
             append_review(self.registry_path, event('submit', 'candidate-import', digest(RAW + b' ')),
                           RAW + b' ', 'production')
+
+    def test_withdrawal_must_follow_approval_and_known_history(self):
+        approved = self.approve()
+        withdrawn = append_review(
+            self.registry_path, event('withdraw', 'maintainer'), None, 'production',
+        )
+        reconcile(approved, withdrawn)
+        for revision in (1, 2):
+            changed = deepcopy(withdrawn)
+            changed['plugins'][0]['review']['revision'] = revision
+            with self.subTest(revision=revision), self.assertRaisesRegex(MarketError, 'REVIEW'):
+                reconcile(approved, read_index(encode(changed), 'production'))
+
+        later = {**approved, 'revision': 5}
+        skipped = deepcopy(withdrawn)
+        skipped['revision'] = 7
+        reconcile(approved, skipped)
+        skipped['plugins'][0]['review']['revision'] = 4
+        with self.assertRaisesRegex(MarketError, 'REVIEW'):
+            reconcile(later, skipped)
+        skipped['plugins'][0]['review']['revision'] = 5
+        reconcile(later, skipped)
+
+    def test_demo_is_rejected_before_production_submission_or_candidate_output(self):
+        raw = DEMO.read_bytes()
+        with self.assertRaisesRegex(MarketError, 'ID'):
+            append_review(self.registry_path, event('submit', 'author', digest(raw)), raw, 'production')
+        self.assertEqual(Registry.load(self.registry_path, 'production').events, [])
+        self.assertFalse((self.registry_path / 'sources' / f'{digest(raw)}.json').exists())
+        with self.assertRaisesRegex(MarketError, 'ID'):
+            candidate_package(DEMO, self.workspace / 'candidate')
+        self.assertFalse((self.workspace / 'candidate').exists())
+
+    def test_demo_is_test_only_even_in_a_production_snapshot(self):
+        self.approve()
+        registry = Registry.load(self.registry_path, 'production')
+        entry = next(iter(registry.entries.values()))
+        entry['manifest']['id'] = 'demo.brief'
+        entry['artifact'] = 'artifacts/demo.brief/1.0.0.json'
+        with self.assertRaisesRegex(MarketError, 'ID'):
+            build_production(registry, self.site_path)
+        self.assertFalse(self.site_path.exists())
+        entry.pop('artifact')
+        entry['status'] = entry['review']['action'] = 'withdrawn'
+        with self.assertRaisesRegex(MarketError, 'ID'):
+            registry.snapshot()
+        self.assertEqual(Registry.load().report(DEMO.read_bytes())['id'], 'demo.brief')
 
     def test_review_is_required_and_cannot_be_rewritten(self):
         index = self.approve()
