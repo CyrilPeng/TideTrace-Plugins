@@ -22,6 +22,8 @@
 
 ## 生产候选通道 · 本轮实现
 
+- 修复提交 `d6bc728` 的[市场校验](https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/53161269304)与[仓库检查](https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/53161269333) 已通过。客户端 `9cc31e2` 已回放撤回后选择兼容旧版、显示授权与取消的界面路径。
+
 - 复审后 38 项 Python、7 项 Node 测试和两份市场索引核验通过。客户端定向验证已覆盖撤回重放、命名空间、已安装版本回退时的权限确认，以及关闭和恢复后的频道隔离。
 
 - [仓库检查](https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/53157394422) 与[市场回放](https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/53157394353) 已验证首轮生产频道提交 `c5676ab`。复审增加测试命名空间隔离和撤回事件序号校验，客户端同时覆盖测试频道加载失败与已撤回版本回退。
