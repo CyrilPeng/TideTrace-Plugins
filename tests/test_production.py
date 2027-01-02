@@ -100,6 +100,25 @@ class ProductionTests(unittest.TestCase):
             append_review(self.registry_path, event('submit', 'candidate-import', digest(RAW + b' ')),
                           RAW + b' ', 'production')
 
+    def test_review_evidence_rejects_empty_url_components_before_withdrawal(self):
+        approved = self.approve()
+        base = 'https://example.invalid/reviews/synthetic'
+        withdrawal = event('withdraw', 'maintainer')
+        for evidence in (base + '?', base + '#', base + '?#', base + '?ref=1', base + '#note',
+                         'https://@example.invalid/reviews/synthetic'):
+            with self.subTest(evidence=evidence):
+                changed = deepcopy(approved)
+                changed['plugins'][0]['review']['evidence'] = evidence
+                with self.assertRaisesRegex(MarketError, 'EVIDENCE'):
+                    read_index(encode(changed), 'production')
+                with self.assertRaisesRegex(MarketError, 'EVIDENCE'):
+                    append_review(self.registry_path, {**withdrawal, 'evidence': evidence}, None, 'production')
+        self.assertEqual(Registry.load(self.registry_path, 'production').snapshot(), approved)
+        withdrawal['evidence'] = base + '/note@2%3F%23'
+        withdrawn = append_review(self.registry_path, withdrawal, None, 'production')
+        reconcile(approved, withdrawn)
+        self.assertEqual(withdrawn['plugins'][0]['status'], 'withdrawn')
+
     def test_withdrawal_must_follow_approval_and_known_history(self):
         approved = self.approve()
         withdrawn = append_review(

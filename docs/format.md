@@ -140,5 +140,6 @@
 
 - 生产静态输出包含 `index.json`、完整 `reviews.json`、获准版本的固定 `artifacts/<id>/<version>.json`，以及所有账本事件对应的 `sources/<sha256>.json`。源码目录用于审计，不是可在线安装的源仓库；客户端只消费索引内的固定制品路径。
 - 宿主分别持久化测试和生产索引及修订。任何频道切换都不能把另一个频道的记录当作可信基线。状态未变时，审核记录和原因也不可借更高修订静默改写。
+- 审核证据使用不带查询或片段的公开 HTTPS 地址。例如 `https://example.invalid/review/3` 作为合成地址可通过；在末尾附加空的 `?` 或 `#` 同样无效。生成端须在发布索引前拦截，避免宿主无法读取新的撤回事件。
 - [生产索引 Schema](../schemas/v1/production-index.schema.json)与[测试索引 Schema](../schemas/v1/index.schema.json)分开维护。Python 使用 `read_index(raw, channel="production")`，客户端在解析时固定期望频道。
 - 客户端只接受编译配置精确匹配的固定官方 HTTPS origin。当前示例域名尚未部署；生产信任策略、无签名边界和审批步骤见 [ADR 0003](adr/0003-production-trust.md) 与[开发指南](development.md)。

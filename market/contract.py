@@ -212,7 +212,7 @@ def validate_evidence(value: Any, path: str = 'review.evidence') -> None:
         address = urlsplit(value)
         valid = (address.scheme == 'https' and bool(address.hostname)
                  and address.username is None and address.password is None
-                 and not address.fragment and not address.query and address.port != 0)
+                 and '?' not in value and '#' not in value and address.port != 0)
     except ValueError:
         valid = False
     require(bool(valid), 'EVIDENCE', path, '审核证据须为无凭据、查询或片段的 HTTPS 地址')
