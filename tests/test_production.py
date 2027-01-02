@@ -25,7 +25,7 @@ CANDIDATE = ROOT / 'candidates/tidetrace.citation/plugin.json'
 DEMO = ROOT / 'site/artifacts/demo.brief/1.0.0.json'
 RAW = CANDIDATE.read_bytes()
 SHA256 = digest(RAW)
-EVIDENCE = 'https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/12345'
+EVIDENCE = 'https://github.com/KnowAndShare-Dev/TideTrace-Plugins/actions/runs/12345'
 
 
 def event(action, actor, sha256=SHA256):

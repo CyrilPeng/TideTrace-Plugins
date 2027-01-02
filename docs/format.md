@@ -132,7 +132,7 @@
   "revision": 2,
   "action": "approved",
   "actor": "github:maintainer",
-  "evidence": "https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/12345",
+  "evidence": "https://github.com/KnowAndShare-Dev/TideTrace-Plugins/actions/runs/12345",
   "sha256": "0485ab516bf216e704cea2e82375e29f2ee69fd5d64726bbef1cb18c5934ada9",
   "reason": "示例字段形状，不是真实审批记录。"
 }

@@ -1,10 +1,12 @@
 # TideTrace-Plugins · 开发进度
 
-[协作规范](../AGENTS.md) · [路线图](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md) · [ADR 0001](adr/0001-baseline.md)
+[协作规范](../AGENTS.md) · [路线图](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md) · [ADR 0001](adr/0001-baseline.md)
 
 ## 当前交接
 
-- 当前交付代码为 `c9ffe9e`，[仓库检查](https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/53240690479) 与[市场校验](https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/53240690453) 通过。客户端 `2d1feb8` 的测试索引与 5 份可安装测试制品逐一核对一致；已回放单条损坏、失效分享回退及生产撤回证据校验。无真实生产发布。
+- 2027-01-02 已核对迁移前后的仓库 ID、可见性与主分支提交。[ADR 0004](adr/0004-organization.md) 记录组织归属。仓库检查通过。测试与正式索引校验通过，39 项单测通过。下方旧版本的构建与验收记录保留原提交范围。
+
+- 当前交付代码为 `c9ffe9e`，[仓库检查](https://github.com/KnowAndShare-Dev/TideTrace-Plugins/actions/runs/53240690479) 与[市场校验](https://github.com/KnowAndShare-Dev/TideTrace-Plugins/actions/runs/53240690453) 通过。客户端 `2d1feb8` 的测试索引与 5 份可安装测试制品逐一核对一致；已回放单条损坏、失效分享回退及生产撤回证据校验。无真实生产发布。
 
 - 复审修复：X02/V01 的审核证据在写入和重放时均拒绝空查询、空片段及空凭据。有效记录仍允许路径内的编码字符。39 项 Python 与 7 项 Node 测试通过，测试市场修订 15、生产频道修订 1 均通过离线核验；未批准或发布任何新版本。
 
@@ -26,11 +28,11 @@
 
 ## 生产候选通道 · 本轮实现
 
-- 修复提交 `d6bc728` 的[市场校验](https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/53161269304)与[仓库检查](https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/53161269333) 已通过。客户端 `9cc31e2` 已回放撤回后选择兼容旧版、显示授权与取消的界面路径。
+- 修复提交 `d6bc728` 的[市场校验](https://github.com/KnowAndShare-Dev/TideTrace-Plugins/actions/runs/53161269304)与[仓库检查](https://github.com/KnowAndShare-Dev/TideTrace-Plugins/actions/runs/53161269333) 已通过。客户端 `9cc31e2` 已回放撤回后选择兼容旧版、显示授权与取消的界面路径。
 
 - 复审后 38 项 Python、7 项 Node 测试和两份市场索引核验通过。客户端定向验证已覆盖撤回重放、命名空间、已安装版本回退时的权限确认，以及关闭和恢复后的频道隔离。
 
-- [仓库检查](https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/53157394422) 与[市场回放](https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/53157394353) 已验证首轮生产频道提交 `c5676ab`。复审增加测试命名空间隔离和撤回事件序号校验，客户端同时覆盖测试频道加载失败与已撤回版本回退。
+- [仓库检查](https://github.com/KnowAndShare-Dev/TideTrace-Plugins/actions/runs/53157394422) 与[市场回放](https://github.com/KnowAndShare-Dev/TideTrace-Plugins/actions/runs/53157394353) 已验证首轮生产频道提交 `c5676ab`。复审增加测试命名空间隔离和撤回事件序号校验，客户端同时覆盖测试频道加载失败与已撤回版本回退。
 
 - 客户端 test、production、local 三类身份分别授权；生产在线入口没有 UI 地址配置，测试市场旧状态和默认接口继续可用。
 - 生产审核记录与具体 SHA-256、公开原因和 HTTPS 证据绑定，同状态不可改写；撤回不能复活，安全回退重新验包并确认权限。

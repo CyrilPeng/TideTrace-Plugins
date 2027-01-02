@@ -1,6 +1,6 @@
 # 潮迹 · TideTrace Plugins
 
-[潮迹主仓库](https://github.com/CyrilPeng/TideTrace)的功能插件市场注册中心，负责投稿、审核记录与通过审核的版本索引。当前提供可运行的测试市场，以及带独立信任状态的生产协议、候选工具和空正式索引；尚未发生真实生产审批或公开分发。
+[潮迹主仓库](https://github.com/KnowAndShare-Dev/TideTrace)的功能插件市场注册中心，负责投稿、审核记录与通过审核的版本索引。当前提供可运行的测试市场，以及带独立信任状态的生产协议、候选工具和空正式索引；尚未发生真实生产审批或公开分发。
 
 ## 运行测试市场
 
@@ -21,7 +21,7 @@ Python 3.11+ 下在仓库根目录运行 `python -m market verify`，再执行 `
 
 ## 14.1 · 完整市场随 v1.0 首发
 
-第 14.1 项确认首个公开版本交付完整生态。插件市场要有可发现、可核验、可安装的开源功能插件，不能用空目录或内置主题代替。通过 [X02–X04 与 L01](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md) 后参与联合首发。
+第 14.1 项确认首个公开版本交付完整生态。插件市场要有可发现、可核验、可安装的开源功能插件，不能用空目录或内置主题代替。通过 [X02–X04 与 L01](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md) 后参与联合首发。
 
 | 验证任务 | 通过条件 |
 | --- | --- |
@@ -32,7 +32,7 @@ Python 3.11+ 下在仓库根目录运行 `python -m market verify`，再执行 `
 
 ## 14.2 · 分阶段并行
 
-按主仓库的 [M0–M5 计划](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md)推进。插件市场无需等到客户端全部完成才验证契约，也不因样例可用就开放安装。
+按主仓库的 [M0–M5 计划](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md)推进。插件市场无需等到客户端全部完成才验证契约，也不因样例可用就开放安装。
 
 | 阶段 | 本仓任务与核验结果 |
 | --- | --- |
@@ -45,10 +45,10 @@ Python 3.11+ 下在仓库根目录运行 `python -m market verify`，再执行 `
 
 ## 市场入口
 
-官方市场与版本索引使用 `plugins` 子域名，开发者文档使用 `docs` 子域名。主域名待购，[公开地址表](https://github.com/CyrilPeng/TideTrace/blob/main/docs/15-distribution.md)仅使用示例地址。市场分享链接用于定位插件，安装仍需核对已批准的版本与制品，不能通过链接指定任意下载地址。
+官方市场与版本索引使用 `plugins` 子域名，开发者文档使用 `docs` 子域名。主域名待购，[公开地址表](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/15-distribution.md)仅使用示例地址。市场分享链接用于定位插件，安装仍需核对已批准的版本与制品，不能通过链接指定任意下载地址。
 
 ## 协作入口
 
-主仓库统一维护[插件市场与开发者体验](https://github.com/CyrilPeng/TideTrace/blob/main/docs/07-plugin-ecosystem.md)、[安装与分发契约](https://github.com/CyrilPeng/TideTrace/blob/main/docs/04-protocol.md)和[验收场景](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md)。
+主仓库统一维护[插件市场与开发者体验](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/07-plugin-ecosystem.md)、[安装与分发契约](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/04-protocol.md)和[验收场景](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md)。
 
 [开发进度](docs/PROGRESS.md) · [协作约定](AGENTS.md) · [架构决策](docs/adr/0001-baseline.md) · [变更记录](CHANGELOG.md)

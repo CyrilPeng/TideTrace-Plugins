@@ -121,7 +121,7 @@ python -m market production verify --site build/production-empty
 维护者完成作者身份、许可、源码、功能、最小权限、平台兼容和候选字节复核后，才可使用真实标签与证据显式追加事件。下列占位命令说明接口，不能直接当作审批记录执行：
 
 ```powershell
-$evidence = 'https://github.com/CyrilPeng/TideTrace-Plugins/actions/runs/<run-id>'
+$evidence = 'https://github.com/KnowAndShare-Dev/TideTrace-Plugins/actions/runs/<run-id>'
 python -m market production submit candidates/tidetrace.citation/plugin.json --actor candidate-import --reason '导入固定提交的候选，不代表批准。' --evidence $evidence
 python -m market production approve '<sha256>' --actor 'github:<login>' --reason '<实际复核结论>' --evidence $evidence
 python -m market production build --out build/production-approved

@@ -2,7 +2,7 @@
 
 ## 开工与交接
 
-- 先读 [README](README.md)、[阶段看板](docs/PROGRESS.md)、[决策记录](docs/adr/0001-baseline.md)和[验收计划](https://github.com/CyrilPeng/TideTrace/blob/main/docs/06-delivery.md)。规划、已实现、已验证、已发布分别标记，不根据文档推断功能已存在。
+- 先读 [README](README.md)、[阶段看板](docs/PROGRESS.md)、[决策记录](docs/adr/0001-baseline.md)和[验收计划](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/06-delivery.md)。规划、已实现、已验证、已发布分别标记，不根据文档推断功能已存在。
 - 本仓负责官方开源功能插件的审核、注册与分发索引。优先关联 X02–X04、AI04、L01。先确认可观察行为与失败场景，再改契约、实现与验证。
 - 多人或多 Agent 并行时，先约定互斥的文件范围、依赖版本和验收目标。执行者只改约定文件；由集成人统一处理共享入口、进度、变更记录、提交和推送。不要重置、暂存或覆盖别人的改动。
 - 可逆的技术细节在任务内验证；涉及新增费用、正式身份、对外发布、数据授权或首发范围变化，先说明影响并获维护者确认。
@@ -11,7 +11,7 @@
 
 - 拒绝内容源、源仓库及任意在线安装器。审核绑定具体源码和制品，权限变化须重新确认。PR 校验不执行投稿代码，不给未信任提交发布凭据。
 - 不得向本公开仓库引入内部部署、私有运营资料、真实用户数据或凭据。公开安装包只由 GitHub Actions 根据提交生成，本机不打包。
-- 跨仓接口按[协作协议](https://github.com/CyrilPeng/TideTrace/blob/main/docs/COLLABORATION.md)提交。不得通过私有仓库路径、全局环境变量或浮动依赖让正常测试失去独立性。
+- 跨仓接口按[协作协议](https://github.com/KnowAndShare-Dev/TideTrace/blob/main/docs/COLLABORATION.md)提交。不得通过私有仓库路径、全局环境变量或浮动依赖让正常测试失去独立性。
 - 不批量删除文件或目录，不重写远端历史。图片检查交独立代理，只保留文字结论。依据实际需求评估 issue 和 PR。
 - 根目录执行 `python tools/check_repo.py`。工程验证：静态校验、合成回归、清单与索引一致性核验；发布前人工批准受审版本。按实际进展在看板记录命令与结果，不能执行时说明缺口。
 
