@@ -2,6 +2,8 @@
 
 [潮迹主仓库](https://github.com/KnowAndShare-Dev/TideTrace)的功能插件市场注册中心，负责投稿、审核记录与通过审核的版本索引。当前提供可运行的测试市场，以及带独立信任状态的生产协议、候选工具和空正式索引；尚未发生真实生产审批或公开分发。
 
+[市场维护指南](docs/MAINTAINERS.md) · [当前进度](docs/PROGRESS.md) · [ADR 0005](docs/adr/0005-host-identity.md) · [插件作者指南](docs/development.md)
+
 ## 运行测试市场
 
 Python 3.11+ 下在仓库根目录运行 `python -m market verify`，再执行 `python -m market serve --port 8765`，用浏览器打开 `http://127.0.0.1:8765/`。无需登录或联网。页面仅演练安装和权限选择，不会写入本机阅读器。
